@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Year of Attacks on 9-1-1 Dispatch</title>
+<meta name="description" content="Thirteen publicly reported incidents that touched a 911 center, a dispatch system, or the emergency communications around them, Nov 2025 to Oct 2026. By Aaron Archer.">
+<meta name="author" content="Aaron Archer">
+<meta property="og:type" content="article">
+<meta property="og:title" content="One Year of Attacks on 9-1-1 Dispatch">
+<meta property="og:description" content="13 public incidents touched 911 or dispatch in 12 months; 2 took dispatch down. What hit them, how they came back, and an honest assessment of the cybersecurity stance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbfaf7; --surface:#f3f1ec; --text:#1d1d1b; --muted:#5f5e5a; --rule:#dcd9d1;
+    --grid:#e4e1d9; --link:#1f5fbf;
+    --down:#2b7bdc; --degraded:#ec6a35; --unaffected:#c3c2b8; --physical:#c3c2b8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#161615; --surface:#1f1f1d; --text:#ecebe6; --muted:#a6a59f; --rule:#3a3936;
+      --grid:#2e2d2a; --link:#7fb0ff; --unaffected:#6f6e68; --physical:#6f6e68;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#161615; --surface:#1f1f1d; --text:#ecebe6; --muted:#a6a59f; --rule:#3a3936;
+    --grid:#2e2d2a; --link:#7fb0ff; --unaffected:#6f6e68; --physical:#6f6e68;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  article{max-width:760px;margin:0 auto;padding:48px 16px 80px}
+  h1,h2{font-family:Newsreader,Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.01em;text-wrap:balance}
+  h1{font-size:clamp(2rem,6vw,2.8rem);line-height:1.15;margin:0 0 14px}
+  h2{font-size:1.65rem;line-height:1.25;margin:2.6em 0 .5em}
+  p{margin:0 0 1.05em}
+  a{color:var(--link);text-underline-offset:2px}
+  .byline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-bottom:8px}
+  .chip{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:2px 9px}
+  .lede{font-weight:600}
+
+  /* Figure */
+  figure{margin:1.6em 0 1.8em}
+  .chart-card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 14px}
+  .chart-card h3{margin:0;font-size:1rem;font-weight:600;line-height:1.35}
+  .chart-card .sub{margin:2px 0 10px;color:var(--muted);font-size:.82rem;line-height:1.45}
+  .chart-scroll svg{display:block;width:100%;height:auto}
+  .chart-scroll svg.compact{display:none}
+  @media (max-width:600px){ .chart-scroll svg.wide{display:none} .chart-scroll svg.compact{display:block} .chart-card{padding:14px 12px} }
+  svg .grid{stroke:var(--grid);stroke-width:1}
+  svg .axis{stroke:var(--muted);stroke-width:1;opacity:.6}
+  svg .row{stroke:var(--grid);stroke-width:1}
+  svg text{fill:var(--muted);font:15px Inter,system-ui,sans-serif}
+  svg .lab.b{fill:var(--text);font-weight:600}
+  svg .dot.down{fill:var(--down)} svg .dot.degraded{fill:var(--degraded)}
+  svg .dot.unaffected{fill:var(--unaffected)}
+  svg .dot.physical{fill:none;stroke:var(--physical);stroke-width:2.5}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 20px;margin:12px 0 0;padding:0;list-style:none;font-size:.82rem;color:var(--text)}
+  .legend li{display:flex;align-items:center;gap:8px}
+  .sw{width:12px;height:12px;border-radius:50%;flex:none}
+  .sw.down{background:var(--down)} .sw.degraded{background:var(--degraded)}
+  .sw.unaffected{background:var(--unaffected)} .sw.physical{border:2.5px solid var(--physical)}
+  figcaption{color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:10px}
+
+  /* Incident log */
+  .log{width:100%;border-collapse:collapse;font-size:.84rem;line-height:1.45;margin:1.2em 0 1.4em}
+  .log th{text-align:left;font-weight:600;color:var(--muted);border-bottom:2px solid var(--rule);padding:8px 8px 8px 0;vertical-align:bottom}
+  .log td{border-bottom:1px solid var(--rule);padding:10px 8px 10px 0;vertical-align:top}
+  .log td:first-child{white-space:nowrap}
+  .log .agency{font-weight:600}
+  .log tr.down .agency::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--down);margin-right:6px;vertical-align:1px}
+  @media (min-width:820px){ article.wide-table .log-wrap{margin:0 -60px} }
+  @media (max-width:700px){
+    .log thead{display:none}
+    .log, .log tbody, .log tr, .log td{display:block;width:100%}
+    .log tr{border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin-bottom:12px;background:var(--surface)}
+    .log td{border:0;padding:3px 0;white-space:normal!important}
+    .log td::before{content:attr(data-label);display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .log td.agency::before{display:none}
+    .log td:first-child{color:var(--muted)}
+    .log td:first-child::before{display:none}
+  }
+
+  ul.recovery{padding-left:1.2em;margin:0 0 1.2em} ul.recovery li{margin-bottom:.7em}
+  .callout{border-left:3px solid var(--down);padding:2px 0 2px 16px;margin:1.4em 0}
+  .sources{font-size:.88rem;padding-left:1.2em} .sources li{margin-bottom:.35em}
+  .method{font-size:.88rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:1em;margin-top:1.6em}
+  hr{border:0;border-top:1px solid var(--rule);margin:2.4em 0}
+</style>
+</head>
+<body>
+<article class="wide-table">
+
+<h1>One Year of Attacks on 9-1-1 Dispatch</h1>
+<div class="byline"><span class="chip">Nov 1, 2026</span><span>·</span><span class="chip">Aaron Archer</span></div>
+
+<h2>The year in numbers</h2>
+<p>In the twelve months from November 2025 through October 2026 I found thirteen publicly reported incidents that touched a 911 center, a dispatch system, or the emergency communications around them. Two of them took dispatch itself down: Suisun City, California, where a malware attack hit 911 routing and police and fire dispatch in August, and Jackson County, Indiana, where a ransomware attack forced the sheriff's dispatchers out of their own building in March. The rest hit the city, county or police network next door, and 911 kept running because somebody had isolated it.</p>
+
+<figure>
+  <div class="chart-card">
+    <h3>13 public incidents touched 911 or dispatch in 12 months; 2 took dispatch down</h3>
+    <p class="sub">Publicly reported, Nov 2025 to Oct 2026. Most cyber incidents hit the surrounding city or county network and 911 survived on isolation.</p>
+    <div class="chart-scroll">
+<svg class="wide" viewBox="0 0 900 522" role="img" aria-labelledby="chart-t-wide chart-d-wide" xmlns="http://www.w3.org/2000/svg">
+<title id="chart-t-{cls}">13 public incidents touched 911 or dispatch in 12 months; 2 took dispatch down</title>
+<desc id="chart-d-{cls}">Timeline, Nov 2025 to Oct 2026, one dot per incident, coloured by impact.</desc>
+<line class="grid" x1="330.0" x2="330.0" y1="42" y2="516"/>
+<text class="mon" x="333.0" y="34">Nov</text>
+<line class="grid" x1="375.2" x2="375.2" y1="42" y2="516"/>
+<text class="mon" x="378.2" y="34">Dec</text>
+<line class="grid" x1="421.9" x2="421.9" y1="42" y2="516"/>
+<text class="mon" x="424.9" y="34">Jan</text>
+<line class="grid" x1="468.6" x2="468.6" y1="42" y2="516"/>
+<text class="mon" x="471.6" y="34">Feb</text>
+<line class="grid" x1="510.8" x2="510.8" y1="42" y2="516"/>
+<text class="mon" x="513.8" y="34">Mar</text>
+<line class="grid" x1="557.5" x2="557.5" y1="42" y2="516"/>
+<text class="mon" x="560.5" y="34">Apr</text>
+<line class="grid" x1="602.7" x2="602.7" y1="42" y2="516"/>
+<text class="mon" x="605.7" y="34">May</text>
+<line class="grid" x1="649.5" x2="649.5" y1="42" y2="516"/>
+<text class="mon" x="652.5" y="34">Jun</text>
+<line class="grid" x1="694.7" x2="694.7" y1="42" y2="516"/>
+<text class="mon" x="697.7" y="34">Jul</text>
+<line class="grid" x1="741.4" x2="741.4" y1="42" y2="516"/>
+<text class="mon" x="744.4" y="34">Aug</text>
+<line class="grid" x1="788.1" x2="788.1" y1="42" y2="516"/>
+<text class="mon" x="791.1" y="34">Sep</text>
+<line class="grid" x1="833.3" x2="833.3" y1="42" y2="516"/>
+<text class="mon" x="836.3" y="34">Oct</text>
+<line class="axis" x1="330" x2="880" y1="42" y2="42"/>
+<line class="row" x1="330" x2="343.6" y1="70" y2="70"/>
+<text class="lab" x="0" y="75">CodeRED alert platform (Crisis24), nationwide</text>
+<circle class="dot degraded" cx="343.6" cy="70" r="7"><title>CodeRED alert platform (Crisis24), nationwide: Nov 10, 2025</title></circle>
+<line class="row" x1="330" x2="515.3" y1="104" y2="104"/>
+<text class="lab" x="0" y="109">Passaic County, NJ</text>
+<circle class="dot unaffected" cx="515.3" cy="104" r="7"><title>Passaic County, NJ: Mar 4, 2026</title></circle>
+<line class="row" x1="330" x2="537.9" y1="138" y2="138"/>
+<text class="lab" x="0" y="143">Foster City, CA</text>
+<circle class="dot unaffected" cx="537.9" cy="138" r="7"><title>Foster City, CA: Mar 19, 2026</title></circle>
+<line class="row" x1="330" x2="545.5" y1="172" y2="172"/>
+<text class="lab b" x="0" y="177">Jackson County Sheriff, IN</text>
+<circle class="dot down" cx="545.5" cy="172" r="10"><title>Jackson County Sheriff, IN: Mar 24, 2026</title></circle>
+<line class="row" x1="330" x2="556.0" y1="206" y2="206"/>
+<text class="lab" x="0" y="211">Patriot Regional ECC, MA</text>
+<circle class="dot degraded" cx="556.0" cy="206" r="7"><title>Patriot Regional ECC, MA: Mar 31, 2026</title></circle>
+<line class="row" x1="330" x2="747.4" y1="240" y2="240"/>
+<text class="lab" x="0" y="245">Coweta, OK</text>
+<circle class="dot unaffected" cx="747.4" cy="240" r="7"><title>Coweta, OK: Aug 5, 2026</title></circle>
+<line class="row" x1="330" x2="748.9" y1="274" y2="274"/>
+<text class="lab" x="0" y="279">Coryell County, TX</text>
+<circle class="dot unaffected" cx="748.9" cy="274" r="7"><title>Coryell County, TX: Aug 6, 2026</title></circle>
+<line class="row" x1="330" x2="748.9" y1="308" y2="308"/>
+<text class="lab" x="0" y="313">Washburn County, WI</text>
+<circle class="dot degraded" cx="748.9" cy="308" r="7"><title>Washburn County, WI: Aug 6, 2026</title></circle>
+<line class="row" x1="330" x2="750.4" y1="342" y2="342"/>
+<text class="lab b" x="0" y="347">Suisun City, CA</text>
+<circle class="dot down" cx="750.4" cy="342" r="10"><title>Suisun City, CA: Aug 7, 2026</title></circle>
+<line class="row" x1="330" x2="750.4" y1="376" y2="376"/>
+<text class="lab" x="0" y="381">Mitchell, SD</text>
+<circle class="dot unaffected" cx="750.4" cy="376" r="7"><title>Mitchell, SD: Aug 7, 2026</title></circle>
+<line class="row" x1="330" x2="762.5" y1="410" y2="410"/>
+<text class="lab" x="0" y="415">Douglas County Sheriff, KS</text>
+<circle class="dot unaffected" cx="762.5" cy="410" r="7"><title>Douglas County Sheriff, KS: Aug 15, 2026</title></circle>
+<line class="row" x1="330" x2="861.9" y1="444" y2="444"/>
+<text class="lab" x="0" y="449">Columbia, SC</text>
+<circle class="dot unaffected" cx="861.9" cy="444" r="7"><title>Columbia, SC: Oct 20, 2026</title></circle>
+<line class="row" x1="330" x2="863.4" y1="478" y2="478"/>
+<text class="lab" x="0" y="483">Oakland, CA (cable cut, not cyber)</text>
+<circle class="dot physical" cx="863.4" cy="478" r="7"><title>Oakland, CA (cable cut, not cyber): Oct 21, 2026</title></circle>
+</svg>
+<svg class="compact" viewBox="0 0 400 666" role="img" aria-labelledby="chart-t-compact chart-d-compact" xmlns="http://www.w3.org/2000/svg">
+<title id="chart-t-{cls}">13 public incidents touched 911 or dispatch in 12 months; 2 took dispatch down</title>
+<desc id="chart-d-{cls}">Timeline, Nov 2025 to Oct 2026, one dot per incident, coloured by impact.</desc>
+<line class="grid" x1="4.0" x2="4.0" y1="56" y2="660"/>
+<text class="mon" x="7.0" y="48">N</text>
+<line class="grid" x1="35.9" x2="35.9" y1="56" y2="660"/>
+<text class="mon" x="38.9" y="48">D</text>
+<line class="grid" x1="68.8" x2="68.8" y1="56" y2="660"/>
+<text class="mon" x="71.8" y="48">J</text>
+<line class="grid" x1="101.8" x2="101.8" y1="56" y2="660"/>
+<text class="mon" x="104.8" y="48">F</text>
+<line class="grid" x1="131.6" x2="131.6" y1="56" y2="660"/>
+<text class="mon" x="134.6" y="48">M</text>
+<line class="grid" x1="164.5" x2="164.5" y1="56" y2="660"/>
+<text class="mon" x="167.5" y="48">A</text>
+<line class="grid" x1="196.4" x2="196.4" y1="56" y2="660"/>
+<text class="mon" x="199.4" y="48">M</text>
+<line class="grid" x1="229.4" x2="229.4" y1="56" y2="660"/>
+<text class="mon" x="232.4" y="48">J</text>
+<line class="grid" x1="261.2" x2="261.2" y1="56" y2="660"/>
+<text class="mon" x="264.2" y="48">J</text>
+<line class="grid" x1="294.2" x2="294.2" y1="56" y2="660"/>
+<text class="mon" x="297.2" y="48">A</text>
+<line class="grid" x1="327.2" x2="327.2" y1="56" y2="660"/>
+<text class="mon" x="330.2" y="48">S</text>
+<line class="grid" x1="359.0" x2="359.0" y1="56" y2="660"/>
+<text class="mon" x="362.0" y="48">O</text>
+<line class="axis" x1="4" x2="392" y1="56" y2="56"/>
+<line class="row" x1="4" x2="13.6" y1="84" y2="84"/>
+<text class="lab" x="4" y="72">CodeRED alert platform (Crisis24), nationwide</text>
+<circle class="dot degraded" cx="13.6" cy="84" r="7"><title>CodeRED alert platform (Crisis24), nationwide: Nov 10, 2025</title></circle>
+<line class="row" x1="4" x2="134.8" y1="128" y2="128"/>
+<text class="lab" x="4" y="116">Passaic County, NJ</text>
+<circle class="dot unaffected" cx="134.8" cy="128" r="7"><title>Passaic County, NJ: Mar 4, 2026</title></circle>
+<line class="row" x1="4" x2="150.7" y1="172" y2="172"/>
+<text class="lab" x="4" y="160">Foster City, CA</text>
+<circle class="dot unaffected" cx="150.7" cy="172" r="7"><title>Foster City, CA: Mar 19, 2026</title></circle>
+<line class="row" x1="4" x2="156.0" y1="216" y2="216"/>
+<text class="lab b" x="4" y="204">Jackson County Sheriff, IN</text>
+<circle class="dot down" cx="156.0" cy="216" r="10"><title>Jackson County Sheriff, IN: Mar 24, 2026</title></circle>
+<line class="row" x1="4" x2="163.5" y1="260" y2="260"/>
+<text class="lab" x="4" y="248">Patriot Regional ECC, MA</text>
+<circle class="dot degraded" cx="163.5" cy="260" r="7"><title>Patriot Regional ECC, MA: Mar 31, 2026</title></circle>
+<line class="row" x1="4" x2="298.5" y1="304" y2="304"/>
+<text class="lab" x="4" y="292">Coweta, OK</text>
+<circle class="dot unaffected" cx="298.5" cy="304" r="7"><title>Coweta, OK: Aug 5, 2026</title></circle>
+<line class="row" x1="4" x2="299.5" y1="348" y2="348"/>
+<text class="lab" x="4" y="336">Coryell County, TX</text>
+<circle class="dot unaffected" cx="299.5" cy="348" r="7"><title>Coryell County, TX: Aug 6, 2026</title></circle>
+<line class="row" x1="4" x2="299.5" y1="392" y2="392"/>
+<text class="lab" x="4" y="380">Washburn County, WI</text>
+<circle class="dot degraded" cx="299.5" cy="392" r="7"><title>Washburn County, WI: Aug 6, 2026</title></circle>
+<line class="row" x1="4" x2="300.6" y1="436" y2="436"/>
+<text class="lab b" x="4" y="424">Suisun City, CA</text>
+<circle class="dot down" cx="300.6" cy="436" r="10"><title>Suisun City, CA: Aug 7, 2026</title></circle>
+<line class="row" x1="4" x2="300.6" y1="480" y2="480"/>
+<text class="lab" x="4" y="468">Mitchell, SD</text>
+<circle class="dot unaffected" cx="300.6" cy="480" r="7"><title>Mitchell, SD: Aug 7, 2026</title></circle>
+<line class="row" x1="4" x2="309.1" y1="524" y2="524"/>
+<text class="lab" x="4" y="512">Douglas County Sheriff, KS</text>
+<circle class="dot unaffected" cx="309.1" cy="524" r="7"><title>Douglas County Sheriff, KS: Aug 15, 2026</title></circle>
+<line class="row" x1="4" x2="379.2" y1="568" y2="568"/>
+<text class="lab" x="4" y="556">Columbia, SC</text>
+<circle class="dot unaffected" cx="379.2" cy="568" r="7"><title>Columbia, SC: Oct 20, 2026</title></circle>
+<line class="row" x1="4" x2="380.3" y1="612" y2="612"/>
+<text class="lab" x="4" y="600">Oakland, CA (cable cut, not cyber)</text>
+<circle class="dot physical" cx="380.3" cy="612" r="7"><title>Oakland, CA (cable cut, not cyber): Oct 21, 2026</title></circle>
+</svg>
+    </div>
+    <ul class="legend">
+      <li><span class="sw down"></span>Dispatch or 911 routing taken down by a cyberattack</li>
+      <li><span class="sw degraded"></span>Emergency communications degraded (phones, alerts)</li>
+      <li><span class="sw unaffected"></span>City, county or police network hit; 911 reported unaffected</li>
+      <li><span class="sw physical"></span>Physical cause, shown for contrast</li>
+    </ul>
+  </div>
+  <figcaption>Compiled from news reports and official statements, Nov 2025 to Oct 2026; sources in the log and at the end.<br>Public reporting undercounts: the PSTA/MS-ISAC trackers record far more than ever reach the press.</figcaption>
+</figure>
+
+<p>That count is what reached the press, and it is the floor. The people who track this professionally count far more. The Public Safety Threat Alliance recorded 382 cyber incidents against public-safety organizations worldwide in 2025, up 16.5% from 328 in 2024, and found that computer-aided dispatch accounted for 66% of all incidents against mission-critical systems (<a href="https://www.motorolasolutions.com/en_us/blog/2025-public-safety-cyberattack-report">PSTA, 2025 Public Safety Cyberattack Report</a>). Their call-handling tracker put an attack on an emergency call-handling system about every 60 days in 2025, every one of them involving ransomware, with disruptions lasting one week to 25 days (<a href="https://blog.motorolasolutions.com/en_us/cyber-risks-to-911">PSTA via Motorola Solutions, Aug 2025</a>). Comparitech counted 187 ransomware attacks on governments worldwide in the first half of 2026, 58 of them in the United States, with a median demand of $100,000 (<a href="https://www.comparitech.com/news/government-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech, H1 2026</a>).</p>
+
+<p>The gap between what I could find and what the trackers count is itself a finding. Most of what happens to a 911 center never gets a press release, and several of the agencies in this log declined to say what hit them.</p>
+
+<h2>The incident log</h2>
+<p>Every incident below is from a news report or an official statement, linked in the last column. Where an agency would not say what hit it, the table says so rather than guessing. "Days down" is what was publicly reported, which is usually the first few days and rarely the end.</p>
+
+<div class="log-wrap">
+<table class="log">
+<thead><tr><th>Date</th><th>Agency</th><th>What was hit</th><th>How</th><th>Days down (as reported)</th><th>What they did</th><th>Source</th></tr></thead>
+<tbody>
+<tr>
+  <td data-label="Date">Nov 10, 2025</td>
+  <td class="agency" data-label="Agency">CodeRED (Crisis24/OnSolve), nationwide</td>
+  <td data-label="What was hit">Emergency alert platform used by cities and counties in at least 13 states; subscriber data stolen</td>
+  <td data-label="How">INC Ransom; access claimed Nov 1, encryption Nov 10; negotiation failed</td>
+  <td data-label="Days down">Nationwide outage still ongoing Nov 24</td>
+  <td data-label="What they did">Legacy platform decommissioned; customers moved to new platform from backups; agencies fell back to IPAWS and Wireless Emergency Alerts; password resets</td>
+  <td data-label="Source"><a href="https://www.securityweek.com/ransomware-attack-disrupts-local-emergency-alert-system-across-us/">SecurityWeek</a>, <a href="https://ground.news/article/emergency-notification-system-offline-after-vendor-cybersecurity-incident-officials-say">WESH via Ground News</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Oct 20, 2026</td>
+  <td class="agency" data-label="Agency">Columbia, SC</td>
+  <td data-label="What was hit">City online services, GIS, reservations; sensitive data on network</td>
+  <td data-label="How">Ransomware, group not named</td>
+  <td data-label="Days down">Still offline 4 days later</td>
+  <td data-label="What they did">Police, fire and 911 stayed up; SLED and FBI investigating; manual procedures</td>
+  <td data-label="Source"><a href="https://abcnews4.com/news/state/2026-10-24-city-of-columbia-confirms-ransomware-attack-disrupting-online-services-sled-investigation-cybersecurity-fbi">ABC News 4</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Aug 6, 2026</td>
+  <td class="agency" data-label="Agency">Coryell County, TX</td>
+  <td data-label="What was hit">"Certain systems"; not identified</td>
+  <td data-label="How">Not determined; county would not confirm a breach</td>
+  <td data-label="Days down">Restoration ongoing a week later</td>
+  <td data-label="What they did">Emergency services reported available; coincided with an IT vendor transition</td>
+  <td data-label="Source"><a href="https://www.govtech.com/security/coryell-county-texas-confronts-a-technology-disruption">GovTech</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Aug 5, 2026</td>
+  <td class="agency" data-label="Agency">Coweta, OK (pop. ~12,000)</td>
+  <td data-label="What was hit">All city computers, files, digital services</td>
+  <td data-label="How">Ransomware, group not named</td>
+  <td data-label="Days down">Still down 5 days later</td>
+  <td data-label="What they did">Police and fire ran on off-site systems, unaffected; offsite backups to restore after clearing malware</td>
+  <td data-label="Source"><a href="https://therecord.media/cyberattacks-ransomware-local-governments">The Record</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Mid-Aug 2026</td>
+  <td class="agency" data-label="Agency">Douglas County Sheriff, KS</td>
+  <td data-label="What was hit">Jail systems, intermittent outages; email not confirmed</td>
+  <td data-label="How">Would not say; "suspicious activity"</td>
+  <td data-label="Days down">Ongoing a week later</td>
+  <td data-label="What they did">911 reported unaffected; county denied records requests citing public safety</td>
+  <td data-label="Source"><a href="https://www2.ljworld.com/news/public-safety/2026/aug/22/county-says-sharing-details-about-suspicious-activity-in-sheriffs-computer-system-would-jeopardize-public-safety/">Lawrence Journal-World</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Mar 19, 2026</td>
+  <td class="agency" data-label="Agency">Foster City, CA</td>
+  <td data-label="What was hit">Non-emergency operations; police business phone lines</td>
+  <td data-label="How">Ransomware, variant not identified</td>
+  <td data-label="Days down">Police lines "temporary"; broader outage not stated</td>
+  <td data-label="What they did">911 and dispatch on isolated networks stayed fully functional; emergency declared; forensics firm engaged</td>
+  <td data-label="Source"><a href="https://www.technadu.com/?p=623799">TechNadu</a></td>
+</tr>
+<tr class="down">
+  <td data-label="Date">~Mar 24, 2026</td>
+  <td class="agency" data-label="Agency">Jackson County Sheriff, IN</td>
+  <td data-label="What was hit">Internal network, Wi-Fi, every desktop, report filing; hardware damaged</td>
+  <td data-label="How">Ransomware via phishing email; dormant one to two days, then spread</td>
+  <td data-label="Days down">At least a week; report system hoped back by week's end</td>
+  <td data-label="What they did">Dispatchers moved to Seymour PD and used its systems; rebuilt everything from scratch, every device wiped, hardware replaced; no-ransom policy; registry data possibly lost</td>
+  <td data-label="Source"><a href="https://www.wbiw.com/2026/03/30/jackson-county-sheriffs-office-rebuilding-from-ground-zero-after-ransomware-attack/">WBIW</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Aug 7, 2026</td>
+  <td class="agency" data-label="Agency">Mitchell, SD</td>
+  <td data-label="What was hit">City government networks</td>
+  <td data-label="How">Cyberattack, type not stated</td>
+  <td data-label="Days down">Not stated</td>
+  <td data-label="What they did">Emergency services reported unaffected; neighboring county told staff not to open city email</td>
+  <td data-label="Source"><a href="https://therecord.media/cyberattacks-ransomware-local-governments">The Record</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Oct 21, 2026</td>
+  <td class="agency" data-label="Agency">Oakland, CA (contrast case)</td>
+  <td data-label="What was hit">CAD froze; emergency and non-emergency lines, internet lost</td>
+  <td data-label="How">Not cyber: copper and fiber lines cut, investigated as theft</td>
+  <td data-label="Days down">Still out next day; no restoration time given</td>
+  <td data-label="What they did">All 911 calls transferred to Alameda County Sheriff within 75 minutes; dispatchers relocated; priority-one calls only</td>
+  <td data-label="Source"><a href="https://www.cbsnews.com/sanfrancisco/news/oakland-911-system-down-october-2026-calls-rerouted-alameda-county/">CBS SF</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Mar 4, 2026</td>
+  <td class="agency" data-label="Agency">Passaic County, NJ</td>
+  <td data-label="What was hit">County IT and phone lines</td>
+  <td data-label="How">Malware; attackers later claimed data theft, $800,000 demand</td>
+  <td data-label="Days down">Not stated</td>
+  <td data-label="What they did">Federal and state officials engaged; no 911 impact reported</td>
+  <td data-label="Source"><a href="https://therecord.media/new-jersey-county-says-malware-attack-took-down-phones">The Record</a>, <a href="https://www.comparitech.com/news/government-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Mar 31, 2026</td>
+  <td class="agency" data-label="Agency">Patriot Regional ECC, MA (5 towns)</td>
+  <td data-label="What was hit">Dispatch center phone communications; non-emergency and business lines for police, fire and EMS</td>
+  <td data-label="How">Not disclosed</td>
+  <td data-label="Days down">Lines in most towns still down the next day; one town restored quickly</td>
+  <td data-label="What they did">911 unaffected; one member town cut all connections to the center; insurer, outside specialists, state and federal law enforcement engaged</td>
+  <td data-label="Source"><a href="https://www.govtech.com/security/massachusetts-towns-impacted-by-emergency-comms-cyber-attack">GovTech</a></td>
+</tr>
+<tr class="down">
+  <td data-label="Date">Aug 7, 2026</td>
+  <td class="agency" data-label="Agency">Suisun City, CA (pop. ~30,000)</td>
+  <td data-label="What was hit">911 routing, police and fire dispatch, records, all city services</td>
+  <td data-label="How">"Malicious software"; type and entry not disclosed</td>
+  <td data-label="Days down">Entire network shut down from 5:45 a.m. Friday; no restoration estimate four days later</td>
+  <td data-label="What they did">Calls routed through Solano County dispatch; EOC activated; state of emergency declared Saturday; FBI, DHS and Cal OES engaged; network kept down to preserve evidence</td>
+  <td data-label="Source"><a href="https://www.kqed.org/news/12094482/suisun-city-declares-state-of-emergency-after-cyberattack">KQED</a>, <a href="https://therecord.media/cyberattacks-ransomware-local-governments">The Record</a></td>
+</tr>
+<tr>
+  <td data-label="Date">Aug 6, 2026</td>
+  <td class="agency" data-label="Agency">Washburn County, WI</td>
+  <td data-label="What was hit">County network, phone and fax lines</td>
+  <td data-label="How">Cyberattack, type not stated</td>
+  <td data-label="Days down">Phones still down 5 days later</td>
+  <td data-label="What they did">Public told to call 911 to reach any county department; courts continued</td>
+  <td data-label="Source"><a href="https://therecord.media/cyberattacks-ransomware-local-governments">The Record</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p>Two police departments, Seal Beach, California (claimed by Qilin) and Hanover (claimed by LockBit), appear in Comparitech's first-half 2026 tally; I could not find public detail on whether dispatch was touched, so they are not in the table.</p>
+
+<h2>How they were attacked</h2>
+<p class="lede">Almost nobody got in through the 911 system. They got in through the city.</p>
+
+<p>Of the thirteen incidents, only one agency said how the attacker entered: Jackson County, Indiana, where investigators believe a phishing email delivered ransomware that sat dormant for a day or two and then spread machine to machine. That is consistent with what the trackers see at scale. The PSTA's 2025 report found phishing has overtaken credential abuse as the top initial-access tactic, with generative AI producing convincing English-language lures, and that many disruptions start as a general attack on a city's main network that then finds a path to police and fire systems. Its 2024 data put a number on that path: 83% of attacks that affected CAD systems began on, or spread from, municipal or law-enforcement networks (<a href="https://www.motorolasolutions.com/content/dam/msi/docs/dt/services/cybersecurity/06-2025-Persistent-disruptive-cyber-activity-PSTA-MS-ISAC-report.pdf">MS-ISAC/PSTA, June 2025</a>).</p>
+
+<p>The pattern in this year's log is the same. Suisun City's attack "hit critical public safety operations" because dispatch sat on the same network as water billing and permits. Washburn County's dispatchers ended up as the county switchboard because the county's phones went down with its network. Passaic County lost its phone lines with its IT. By contrast, Foster City said outright that 911 and dispatch "operate on isolated networks" and they stayed up while the rest of the city was declared an emergency; Coweta's police and fire ran on off-site systems and never noticed. The single biggest predictor of whether 911 survived was not the sophistication of the attacker. It was whether someone had put a wall between dispatch and the rest of local government.</p>
+
+<p>Ransomware was named in six of the thirteen incidents (CodeRED, Foster City, Jackson County, Coweta, Columbia, and by the attackers' own claim, Passaic). Five agencies would not say what hit them, and two of those (Douglas County, Kansas and Coryell County, Texas) declined to confirm that a breach occurred at all. One incident, CodeRED, was a supply-chain hit: nobody attacked a 911 center, INC Ransom attacked the vendor whose platform hundreds of agencies use to warn the public, and encrypted it on November 10 after claiming access on November 1.</p>
+
+<p>What I did not find this year, in public reporting, was a telephony denial-of-service attack that took down a center, or an attack that came in through NG911 infrastructure itself. The PSTA recorded a TDoS event in 2024 that cost a third-party 9-1-1 service five hours across more than 20 agencies, so the capability exists; it just did not surface in the press in this window. That absence should not be read as safety. It should be read as the IP side of 911 being the part nobody is watching yet.</p>
+
+<h2>How long they were down, and how they came back</h2>
+<p>Nobody in this log published a clean "down for N days" figure, and that is itself the story: the public record is the first week, then silence. The best national figure is the PSTA's: an average of 15 days of dispatch downtime after a successful attack in 2024, cut to seven when defenders proactively shut systems down, with some outages running six weeks (<a href="https://www.motorolasolutions.com/en_us/blog/cyber-attacks-on-dispatch-systems-double">PSTA, Cyber Threats to Computer-Aided Dispatch</a>). Their 2025 call-handling data put disruptions at one week to 25 days.</p>
+
+<p>What recovery looked like, from the incidents that said:</p>
+<ul class="recovery">
+  <li><strong>Calls moved to the neighbor.</strong> Suisun City routed 911 through Solano County's dispatch center. Jackson County's dispatchers physically relocated to the Seymour Police Department and used its systems. Oakland, for a non-cyber cause, handed all 911 calls to the Alameda County Sheriff within about 75 minutes and relocated its dispatchers to two other centers. Mutual aid is the real backup for most centers, and it worked every time it was invoked this year. It also means the neighbor's capacity is the ceiling.</li>
+  <li><strong>The network got pulled, on purpose.</strong> Suisun City's system is built to shut itself down when it detects an intruder, and the city kept it down to preserve evidence for the FBI. Foster City disconnected non-emergency services to contain the spread. Dunstable, Massachusetts cut every connection to its regional dispatch center the day it heard of the breach. Shutting down is the move that halves downtime in the PSTA data, and it is also what turns a breach into a week of paper.</li>
+  <li><strong>Rebuild from zero.</strong> Jackson County wiped every device and replaced damaged hardware rather than pay, under a strict no-ransom policy, and accepted that some records on external drives may be gone for good. That is the honest cost of refusing to pay: it works, and it is slow.</li>
+  <li><strong>Replace the vendor.</strong> CodeRED's operator decommissioned the compromised legacy platform entirely and pushed customers onto a new one from backups; some customers tried to cancel instead. Agencies bridged the gap with FEMA's IPAWS and Wireless Emergency Alerts.</li>
+  <li><strong>Declare an emergency.</strong> Suisun City and Foster City both did, which unlocks procurement shortcuts and cost recovery. It is also a signal that the normal budget had no line for this.</li>
+</ul>
+
+<p>Three agencies in the log (Suisun City, Mitchell, and Washburn County) were hit within 48 hours of each other in the first week of August 2026, with Coweta and Coryell County in the same week. There is no public evidence they were connected. There is public evidence that five small governments in five states could not all have been chosen for their value; they were chosen for their reachability.</p>
+
+<h2>An honest assessment of the cybersecurity stance</h2>
+<p>The defensive posture protecting America's 911 centers is, in one sentence: isolation where someone thought of it, mutual aid when it fails, and paper when that fails. That is not nothing. A 911 call was answered in every one of the thirteen incidents this year; in two of them it was answered from somebody else's building. It is also not a security program, and it is wearing thin in four specific ways.</p>
+
+<p><strong>First, 911 is defended by its neighbors' networks, not its own.</strong> The two centers that went down this year went down because the attacker was already inside the city or the sheriff's office. The PSTA figure of 83% of CAD attacks starting on municipal or police networks has been stable for two years. Most of the defensive wins in this log (Foster City, Coweta, Columbia) were won by segmentation decisions made before the attack, usually by one IT person who insisted on it. That is a good decision implemented as a habit, not a standard, and it is not uniformly in place: Suisun City is proof.</p>
+
+<p><strong>Second, nobody owns the IP side.</strong> Colorado's own 2024–2025 State of 9-1-1 report says PSAP cybersecurity is "largely left to local IT resources," that the ESInet operator is responsible only up to the demarcation point with each center, and that the Public Utilities Commission "does not have sufficient cybersecurity expertise to fill the gap" (<a href="https://spl.cde.state.co.us/artemis/regserials/reg774internet/reg7742025internet.pdf">Colorado PUC</a>). I have no reason to think Colorado is unusual. As NG911 moves call delivery onto IP networks, the attack surface grows exactly in the seam between the carrier's responsibility and the county's, and the county side is a one-person IT shop in most of the 83 PSAPs in my state.</p>
+
+<p><strong>Third, the attackers have moved downmarket, and the money has not followed them.</strong> The PSTA found the average population served by an attacked call-handling system fell from 112,353 in 2024 to 56,903 in 2025. Suisun City has 30,000 people. Coweta has 12,000. These are the agencies least able to afford a security engineer, and the federal 911 Grant Program that might have helped expired in 2022; its regulations were formally removed from the books on October 6, 2026 (<a href="https://www.federalregister.gov/documents/2026/10/06/2026-20493/eliminating-obsolete-regulations-related-to-the-911-grant-program">91 FR 63500</a>). The House bill that would replace it creates a grant program only "as appropriations become available." There are none.</p>
+
+<p><strong>Fourth, we do not know what we do not know.</strong> Five of thirteen agencies would not say what hit them. Two would not confirm a breach. One denied a records request on the grounds that explaining the attack would jeopardize public safety. I understand the instinct, and it means the next center over learns nothing. The PSTA and MS-ISAC see far more than the press does, and their membership is voluntary. There is no mandatory, standardized incident reporting for 911 centers in the United States, and until there is, every list like this one is a floor.</p>
+
+<p>What is working deserves saying plainly. Mutual aid worked every time. Proactive shutdown worked. No-ransom policies held, and Jackson County rebuilt rather than paid. Nobody in this log reported a death or a missed call attributable to the attack, though nobody would be eager to report one either. The people answering the phones did their jobs on paper and in borrowed buildings, which is what they have always done.</p>
+
+<p class="callout">The honest grade is this: the human layer is resilient and the technical layer is unowned. The centers that stayed up did so because of decisions made by individuals, not because the system is designed to keep them up. For a service whose entire purpose is to be reachable, that is a fragile place to be, and the trend lines in every tracker point the wrong way.</p>
+
+<h2>What I am building about it</h2>
+<p>I spent years on the other end of the radio as a firefighter and EMT, and I have watched a dispatch floor go to paper. For the last several months I have been building BASTION: a security and routing layer that sits in front of any 911 CAD, on the IP side that nobody owns. It admits, rate-limits, scores and routes every inbound NG911 call and keeps a tamper-evident record of what it did. It is written in Rust, specified before it is coded, and tested on every change.</p>
+
+<p>The design rule that comes directly from this year's log: a security control must never drop an emergency call. A call from a reported bad actor is delivered, flagged, never blocked. A call that cannot be delivered waits in a durable queue. A node that dies mid-handoff loses nothing. And it is a separate element that stands between the originating network and the PSAP, because the lesson of this year's log is that the wall in front of dispatch is most of the defense.</p>
+
+<p><strong>Where it is:</strong> pre-production. Zero deployments. Not certified, not assessed, never run in a live ESInet. Every performance number I have comes from one lab machine, and I will tell you the hardware profile before I tell you the number.</p>
+
+<p><strong>What I am looking for:</strong> one or two 911 authorities, Colorado first, willing to host a shadow-mode pilot, where BASTION watches a mirrored feed, never touches a live call, and tells us where it is wrong. Source escrow is on the table from day one.</p>
+
+<p>If that is you, or you know who it should be: <a href="mailto:a.archer@architsec.com">a.archer@architsec.com</a>.</p>
+
+<hr>
+
+<h2>Sources</h2>
+<ul class="sources">
+  <li><a href="https://www.motorolasolutions.com/en_us/blog/2025-public-safety-cyberattack-report">PSTA, 2025 Public Safety Cyberattack Report, via Motorola Solutions</a> (2026)</li>
+  <li><a href="https://www.motorolasolutions.com/content/dam/msi/docs/dt/services/cybersecurity/06-2025-Persistent-disruptive-cyber-activity-PSTA-MS-ISAC-report.pdf">MS-ISAC and PSTA, Persistent disruptive cyber activity impacting U.S. public safety mission-critical services</a> (June 2025)</li>
+  <li><a href="https://www.motorolasolutions.com/en_us/blog/cyber-attacks-on-dispatch-systems-double">PSTA, Cyber Threats to Computer-Aided Dispatch, via Motorola Solutions</a> (2025)</li>
+  <li><a href="https://blog.motorolasolutions.com/en_us/cyber-risks-to-911">PSTA, 2025 Cyber Threats to Emergency Call Handling, via Motorola Solutions</a> (Aug 15, 2025)</li>
+  <li><a href="https://www.comparitech.com/news/government-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech, Government Ransomware Roundup H1 2026</a> (2026)</li>
+  <li><a href="https://www.kqed.org/news/12094482/suisun-city-declares-state-of-emergency-after-cyberattack">KQED, Suisun City Declares State of Emergency After Cyberattack</a> (Aug 9, 2026)</li>
+  <li><a href="https://therecord.media/cyberattacks-ransomware-local-governments">The Record, Local governments in four states dealing with cyberattacks that have shut down services</a> (Aug 11, 2026)</li>
+  <li><a href="https://www.govtech.com/security/coryell-county-texas-confronts-a-technology-disruption">GovTech, Coryell County, Texas, Confronts a Technology Disruption</a> (Aug 12, 2026)</li>
+  <li><a href="https://www2.ljworld.com/news/public-safety/2026/aug/22/county-says-sharing-details-about-suspicious-activity-in-sheriffs-computer-system-would-jeopardize-public-safety/">Lawrence Journal-World, County says sharing details about 'suspicious activity' in sheriff's computer system would 'jeopardize public safety'</a> (Aug 22, 2026)</li>
+  <li><a href="https://abcnews4.com/news/state/2026-10-24-city-of-columbia-confirms-ransomware-attack-disrupting-online-services-sled-investigation-cybersecurity-fbi">ABC News 4, City of Columbia confirms ransomware attack disrupting online services</a> (Oct 24, 2026)</li>
+  <li><a href="https://www.cbsnews.com/sanfrancisco/news/oakland-911-system-down-october-2026-calls-rerouted-alameda-county/">CBS San Francisco, Oakland 911 system goes down; non-emergency lines for Gilroy, Morgan Hill PD also cut</a> (Oct 22, 2026)</li>
+  <li><a href="https://www.wbiw.com/2026/03/30/jackson-county-sheriffs-office-rebuilding-from-ground-zero-after-ransomware-attack/">WBIW, Jackson County Sheriff's Office rebuilding from "Ground Zero" after ransomware attack</a> (Mar 30, 2026)</li>
+  <li><a href="https://www.govtech.com/security/massachusetts-towns-impacted-by-emergency-comms-cyber-attack">GovTech, Massachusetts Towns Impacted by Emergency Comms Cyber Attack</a> (Apr 2, 2026)</li>
+  <li><a href="https://www.technadu.com/?p=623799">TechNadu, Foster City Ransomware Attack Disrupts Non-Emergency Municipal Operations</a> (Mar 20, 2026)</li>
+  <li><a href="https://therecord.media/new-jersey-county-says-malware-attack-took-down-phones">The Record, New Jersey county says malware attack took down phones</a> (Mar 5, 2026)</li>
+  <li><a href="https://www.securityweek.com/ransomware-attack-disrupts-local-emergency-alert-system-across-us/">SecurityWeek, Ransomware Attack Disrupts Local Emergency Alert System Across US</a> (Nov 2025)</li>
+  <li><a href="https://ground.news/article/emergency-notification-system-offline-after-vendor-cybersecurity-incident-officials-say">WESH via Ground News, Emergency notification system offline after vendor cybersecurity incident</a> (Nov 24, 2025)</li>
+  <li><a href="https://spl.cde.state.co.us/artemis/regserials/reg774internet/reg7742025internet.pdf">Colorado PUC, Report on the State of 9-1-1 Services in Colorado, 2024–2025</a></li>
+  <li><a href="https://www.federalregister.gov/documents/2026/10/06/2026-20493/eliminating-obsolete-regulations-related-to-the-911-grant-program">Federal Register, Eliminating Obsolete Regulations Related to the 911 Grant Program, 91 FR 63500</a> (Oct 6, 2026)</li>
+</ul>
+
+<p class="method"><strong>Method and limits.</strong> Incidents were found through news search for the window Nov 1, 2025 to Oct 31, 2026 and included only when a news outlet or official statement described an effect on a 911 center, a dispatch system, or the emergency communications around them. Incidents on police or county networks where 911 was reported unaffected are included and labeled as such. Police-department ransomware claims without public detail on dispatch impact are noted but not counted. Dates are the first public report where the incident date was not given. This is a floor, not a census.</p>
+
+</article>
+</body>
+</html>

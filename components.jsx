@@ -149,9 +149,14 @@ function Hero() {
             <a href="#contact" className="btn btn-ghost">
               <i className="bi bi-shield-lock"></i> Start Engagement
             </a>
-            <a href="#" className="btn btn-gold" onClick={(e)=>{e.preventDefault(); alert('Resume export would download here.');}}>
-              <i className="bi bi-file-earmark-arrow-down"></i> Resume.pdf
+            <a href="papers/one-year-of-attacks-on-911-dispatch.html" className="btn btn-ghost">
+              <i className="bi bi-journal-text"></i> 911 Attacks Paper
             </a>
+            {identity.resumeUrl && (
+              <a href={identity.resumeUrl} className="btn btn-gold" target="_blank" rel="noreferrer">
+                <i className="bi bi-file-earmark-arrow-down"></i> Resume.pdf
+              </a>
+            )}
           </Reveal>
 
           <Reveal as="div" className="hero-stats reveal-stagger">
@@ -349,6 +354,7 @@ function Projects() {
       { id: "cloud",       label: "cloud" },
       { id: "networking",  label: "networking" },
       { id: "softwaredev", label: "softwaredev" },
+      { id: "research",    label: "research" },
     ];
     return cats;
   }, []);
@@ -571,8 +577,12 @@ function Contact() {
       setStatus({ kind: "err", text: "$ ERROR: invalid email signature." });
       return;
     }
-    setStatus({ kind: "ok", text: "$ encrypted_packet sent — response within 24h." });
-    setForm({ name: "", email: "", msg: "" });
+    // No backend: hand the message to the visitor's own mail client.
+    const to = PORTFOLIO.contact.find((c) => c.label === "Email");
+    const subject = encodeURIComponent(`Portfolio contact from ${form.name}`);
+    const body = encodeURIComponent(`${form.msg}\n\n— ${form.name} <${form.email}>`);
+    window.location.href = `mailto:${to.value}?subject=${subject}&body=${body}`;
+    setStatus({ kind: "ok", text: `$ opening your mail client — if nothing opens, email ${to.value} directly.` });
   };
 
   return (
@@ -585,7 +595,6 @@ function Contact() {
       </Reveal>
       <Reveal as="p" className="section-subtitle">
         For engagements, advisory work, or disclosure coordination — choose your channel.
-        PGP-signed messages preferred.
       </Reveal>
 
       <div className="contact-wrap">
@@ -615,7 +624,7 @@ function Contact() {
             <textarea value={form.msg} onChange={(e) => setForm({ ...form, msg: e.target.value })} placeholder="brief on engagement scope..."></textarea>
           </div>
           <button className="btn btn-primary" type="submit">
-            <i className="bi bi-send"></i> Transmit
+            <i className="bi bi-send"></i> Open in email
           </button>
           <div className={`form-status ${status.kind}`}>{status.text}</div>
         </Reveal>
